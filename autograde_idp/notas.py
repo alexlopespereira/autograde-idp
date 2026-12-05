@@ -8,6 +8,7 @@ import os
 import sys
 from datetime import datetime
 from typing import Any, Callable, Optional
+from urllib.parse import urlencode
 
 import requests
 
@@ -73,6 +74,13 @@ def me_identity_call(api: str, token: str) -> dict[str, Any]:
     return _get(api, "/me/identity", token)
 
 
+def me_quiz_grades_call(api: str, token: str, disciplina: Optional[str]) -> dict[str, Any]:
+    path = "/me/quiz-grades"
+    if disciplina:
+        path += "?" + urlencode({"disciplina": disciplina})
+    return _get(api, path, token)
+
+
 def _load_fresh_bundle() -> TokenBundle:
     bundle = load_token()
     if bundle is None:
@@ -120,12 +128,40 @@ def render_grades_table(grades: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+def render_quiz_grades(turmas: list[dict[str, Any]]) -> str:
+    names = {"td": "Transformação Digital", "ia": "Agentes de IA"}
+    labels = {"sem_resposta": "Sem resposta identificada", "em_apuracao": "Em apuração"}
+    sections = []
+    for turma in turmas:
+        disciplina = turma["disciplina"]
+        lines = [f'{names.get(disciplina, disciplina)} ({turma["turma"]})']
+        if turma["estado"] == "indisponivel":
+            lines.append("Consulta temporariamente indisponível. Tente novamente.")
+        elif turma["estado"] == "sem_boletim":
+            lines.append("Boletim de quizzes ainda indisponível para este cadastro.")
+        else:
+            boletim = turma["boletim"]
+            for quiz in boletim["quizzes"]:
+                nota = labels.get(quiz["estado"])
+                if nota is None:
+                    nota = f'{quiz["pontos"]:g} / {quiz["maximo"]:g}'
+                lines.append(f'{quiz["titulo"]} | {nota}')
+            provisorio = " (provisório)" if boletim["bonus_provisorio"] else ""
+            bonus = f'{boletim["bonus"]:.2f}'.replace(".", ",")
+            lines.append(f"Bônus{provisorio} | {bonus} / 1,00")
+            lines.append(f'Atualização | {_format_iso_local(turma["atualizado_em"])}')
+        sections.append("\n".join(lines))
+    return "\n\n".join(sections)
+
+
 def run_notas(
     *,
+    quizzes: bool = False,
+    disciplina: Optional[str] = None,
     print_fn: Callable[[str], None] = print,
     err_print: Optional[Callable[[str], None]] = None,
 ) -> int:
-    """Executa GET /me/grades e renderiza tabela. Retorna exit code."""
+    """Consulta e exibe as notas do aluno. Retorna exit code."""
     if err_print is None:
 
         def err_print(s: str) -> None:  # type: ignore[misc]
@@ -145,7 +181,10 @@ def run_notas(
 
     api = api_url()
     try:
-        payload = me_grades_call(api, bundle.id_token)
+        if quizzes:
+            payload = me_quiz_grades_call(api, bundle.id_token, disciplina)
+        else:
+            payload = me_grades_call(api, bundle.id_token)
     except requests.RequestException as exc:
         from autograde_idp import erros
 
@@ -163,6 +202,15 @@ def run_notas(
     except NotasError as exc:
         err_print(f"erro: {exc}")
         return 3
+
+    if quizzes:
+        turmas = payload.get("turmas") or []
+        if not turmas:
+            msg = "Você não tem turmas cadastradas"
+            print_fn(f"{msg} na disciplina {disciplina}." if disciplina else f"{msg}.")
+            return 0
+        print_fn(render_quiz_grades(turmas))
+        return 3 if any(turma["estado"] == "indisponivel" for turma in turmas) else 0
 
     grades = payload.get("grades") or []
     if not grades:

@@ -96,6 +96,21 @@ autograde perfil
 
 ---
 
+## Consultar notas
+
+Depois do login, use:
+
+```powershell
+autograde notas
+autograde notas --quizzes
+autograde notas --quizzes --disciplina td
+autograde notas --quizzes --disciplina ia
+```
+
+O primeiro comando mostra as notas dos exercícios. A opção `--quizzes` mostra
+as pontuações, o bônus e a última atualização para suas turmas. Use
+`--disciplina td` para Transformação Digital ou `--disciplina ia` para Agentes de IA.
+
 ## Antes de tudo: `autograde doctor`
 
 ```bash

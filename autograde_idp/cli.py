@@ -62,6 +62,7 @@ from autograde_idp.auth import (
     token_age_days,
     token_path,
 )
+from autograde_idp.curso import DEFAULT_BASE_URLS
 from autograde_idp.doctor import run_doctor
 from autograde_idp.notas import (
     HttpError as NotasHttpError,
@@ -216,8 +217,8 @@ def cmd_validar(args: argparse.Namespace) -> int:
     )
 
 
-def cmd_notas(_args: argparse.Namespace) -> int:
-    return run_notas()
+def cmd_notas(args: argparse.Namespace) -> int:
+    return run_notas(quizzes=True, disciplina=args.disciplina) if args.quizzes else run_notas()
 
 
 def cmd_doctor(_args: argparse.Namespace) -> int:
@@ -250,7 +251,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="pula o prompt s/n e submete automaticamente (uso CI/tests)",
     )
-    sub.add_parser("notas", help="lista histórico de notas do aluno")
+    notas = sub.add_parser("notas", help="lista histórico de notas do aluno")
+    notas.add_argument("--quizzes", action="store_true", help="consulta notas dos quizzes")
+    notas.add_argument(
+        "--disciplina",
+        choices=tuple(DEFAULT_BASE_URLS),
+        type=str.lower,
+        help="filtra os quizzes por disciplina (sem filtro, consulta todas)",
+    )
     sub.add_parser(
         "perfil",
         help="mostra seu cadastro (email, turma, github) e completa o que faltar",
@@ -275,6 +283,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.command == "validar":
         return cmd_validar(args)
     if args.command == "notas":
+        if args.disciplina and not args.quizzes:
+            parser.error("--disciplina requer --quizzes")
         return cmd_notas(args)
     if args.command == "doctor":
         return cmd_doctor(args)
