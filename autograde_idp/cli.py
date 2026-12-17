@@ -251,6 +251,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="pula o prompt s/n e submete automaticamente (uso CI/tests)",
     )
+    val.add_argument("--nome", help="Primeiro nome ou apelido para o log de 7.1")
+    val.add_argument("--arquivo", help="Arquivo Python da atividade")
+    val.add_argument("--agendar", action="append", default=[], help="Data ISO com fuso, repetível")
+    status = sub.add_parser("status", help="Acompanhar entrega de Airflow")
+    status.add_argument("exercicio_id", help="7.1, 7.2, 7.3 ou protocolo")
     notas = sub.add_parser("notas", help="lista histórico de notas do aluno")
     notas.add_argument("--quizzes", action="store_true", help="consulta notas dos quizzes")
     notas.add_argument(
@@ -280,6 +285,16 @@ def main(argv: Optional[list[str]] = None) -> int:
         return cmd_login(args)
     if args.command == "whoami":
         return cmd_whoami(args)
+    if args.command == "status" or (
+        args.command == "validar" and args.exercicio_id in {"7.1", "7.2", "7.3"}
+    ):
+        from autograde_idp.airflow_lab import run
+        try:
+            token = ensure_fresh_token(load_token(), api_url()).id_token
+        except Exception:
+            print("Faça login com autograde login.", file=sys.stderr)
+            return 2
+        return run(args, api_url(), token)
     if args.command == "validar":
         return cmd_validar(args)
     if args.command == "notas":
