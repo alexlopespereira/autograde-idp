@@ -41,6 +41,26 @@ Para apontar a CLI a outro projeto Google (ex.: desenvolvimento contra
 staging), exporte `GOOGLE_OAUTH_CLIENT_ID` antes do `autograde login` (o
 backend de staging precisa estar configurado para o mesmo client_id).
 
+### Aula 07 · Airflow
+
+Atualize o cliente na pasta onde clonou o projeto com `git pull --ff-only` e
+`python -m pip install -e .`. Confira a versão com `autograde --version` (0.10.0 ou superior).
+Baixe um [modelo Python](https://github.com/alexlopespereira/airflow-lab-idp/tree/main/exemplos)
+e complete a tarefa. Na pasta onde salvou o arquivo, execute
+
+```powershell
+autograde login
+autograde validar 7.1 --arquivo minha_primeira_dag.py --nome AlunoTeste
+autograde status 7.1
+autograde notas
+```
+
+Use um apelido que possa aparecer no log da turma. Para as demais atividades, use
+`autograde validar 7.2 --arquivo bitcoin.py` ou `autograde validar 7.3 --arquivo openfda.py`.
+Aguarde a abertura do laboratório e confirme a prévia. O serviço publica a DAG em um
+repositório público, inicia a execução e informa os links no status. Não envie credenciais
+nem dados pessoais. A nota depende da execução e da conferência do resultado.
+
 ### 3. GitHub CLI (`gh`)
 
 A partir do **Exercício 1.2** o autograder coleta evidência local de
