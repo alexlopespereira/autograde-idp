@@ -9,7 +9,7 @@ description = "CLI cliente do autograder IDP-TD (login Google Device Flow + subm
 requires-python = ">=3.9"
 authors = [{ name = "Alex Lopes Pereira", email = "alexlopespereira@gmail.com" }]
 license = { text = "MIT" }
-dependencies = ["requests>=2.32"]
+dependencies = ["requests>=2.32", "PyYAML>=6.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "ruff>=0.4", "responses>=0.25"]
