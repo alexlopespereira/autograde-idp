@@ -68,7 +68,10 @@ def run(args, api, token):
         saved = pending / key
         if not saved.exists():
             result = call("/grade-preview", payload)
-            print(f"DAG {result['dag']}. Saldo após o envio: {result['remaining_after']}/20.")
+            print(
+                f"DAG {result['dag']}. "
+                f"Saldo de tentativas após o envio: {result['remaining_after']}/20."
+            )
             if (
                 not args.auto_submit
                 and input("Confirmar a publicação do código validado? [s/N] ").strip().lower()
