@@ -251,7 +251,10 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="pula o prompt s/n e submete automaticamente (uso CI/tests)",
     )
-    val.add_argument("--nome", help="Primeiro nome ou apelido para o log de 7.1")
+    val.add_argument(
+        "--nome",
+        help="Primeiro nome ou apelido para os logs de 7.1 (até 30 letras, sem espaços)",
+    )
     val.add_argument("--arquivo", help="Arquivo Python da atividade")
     val.add_argument("--agendar", action="append", default=[], help="Data ISO com fuso, repetível")
     status = sub.add_parser("status", help="Acompanhar entrega de Airflow")

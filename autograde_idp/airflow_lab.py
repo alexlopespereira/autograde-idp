@@ -58,9 +58,10 @@ def run(args, api, token):
         source = Path(args.arquivo or FILES[ex]).read_text(encoding="utf-8-sig")
         name = ""
         if ex == "7.1":
-            name = (
-                args.nome or input("Primeiro nome ou apelido visível nos logs da turma: ").strip()
-            )
+            name = args.nome or input(
+                "Se o nome ou apelido for composto, escreva sem espaços, como AnaClara.\n"
+                "Primeiro nome ou apelido visível nos logs da turma (até 30 letras): "
+            ).strip()
         payload = {"exercicio": ex, "dag_source": source, "lab_name": name, "run_at": args.agendar}
         pending = Path.home() / ".autograde" / "airflow"
         pending.mkdir(exist_ok=True, parents=True, mode=0o700)
