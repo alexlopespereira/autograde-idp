@@ -23,7 +23,10 @@ from autograde_idp.auth import (
 )
 
 DEFAULT_API_URL = "https://autograde-backend-1065810445001.southamerica-east1.run.app"
-EMPTY_MESSAGE = "Você ainda não submeteu nenhum exercício."
+EMPTY_MESSAGE = (
+    "Ainda não há notas registradas. Se enviou uma DAG, consulte "
+    "autograde status seguido do número do exercício, por exemplo, autograde status 7.1."
+)
 
 
 class NotasError(Exception):

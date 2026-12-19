@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -30,6 +31,35 @@ def show(data):
             print(f"Execução {int(index) + 1}: {run['state']} {run.get('run_url') or ''}")
     if "used" in data:
         print(f"Execuções reservadas ou usadas: {data['used']}/20")
+
+
+def follow_grade(call, receipt):
+    """Follow one confirmed 7.1 submission using read-only requests."""
+    pending = {"aguardando", "publicada", "importando", "executando"}
+    if receipt.get("state") not in pending or receipt.get("score") is not None:
+        return 0
+    key = receipt["id"]
+    print("Aguardando a nota. Ctrl+C interrompe só a consulta. A entrega continua.", flush=True)
+    state = receipt["state"]
+    deadline = time.monotonic() + 600
+    try:
+        while time.monotonic() + 15 <= deadline:
+            time.sleep(15)
+            current = call("/submissions/" + key)
+            if current.get("id") != key:
+                raise ValueError("Protocolo inesperado.")
+            if current["state"] not in pending or current.get("score") is not None:
+                show(current)
+                return 1 if current["state"] in {"falha", "expirada"} else 0
+            if state != current["state"]:
+                state = current["state"]
+                print(f"Estado: {state}", flush=True)
+    except KeyboardInterrupt:
+        print("\nConsulta interrompida.")
+    except (ValueError, OSError, requests.RequestException, KeyError):
+        print("Consulta temporariamente indisponível.")
+    print(f"Entrega confirmada. Não reenvie. Consulte com autograde status {key}")
+    return 0
 
 
 def run(args, api, token):
@@ -86,6 +116,8 @@ def run(args, api, token):
         saved.unlink()
         show(result)
         print("Para acompanhar, execute autograde status " + result["id"])
+        if ex == "7.1":
+            return follow_grade(call, result)
         return 0
     except (ValueError, OSError, requests.RequestException, KeyError) as error:
         print(f"Não foi possível concluir. {error}", file=sys.stderr)
